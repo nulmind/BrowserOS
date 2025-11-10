@@ -331,6 +331,121 @@ index 0000000000000..e4b1c5f821342
 +  ResponseAction Run() override;
 +};
 +
++
+
++}  // namespace api
++class BrowserOSCreateScheduledChatFunction : public ExtensionFunction {
++ public:
++  DECLARE_EXTENSION_FUNCTION("browserOS.createScheduledChat",
++                             BROWSER_OS_CREATESCHEDULEDCHAT)
++
++  BrowserOSCreateScheduledChatFunction() = default;
++
++ protected:
++  ~BrowserOSCreateScheduledChatFunction() override = default;
++
++  // ExtensionFunction:
++  ResponseAction Run() override;
++};
++
++class BrowserOSListScheduledChatsFunction : public ExtensionFunction {
++ public:
++  DECLARE_EXTENSION_FUNCTION("browserOS.listScheduledChats",
++                             BROWSER_OS_LISTSCHEDULEDCHATS)
++
++  BrowserOSListScheduledChatsFunction() = default;
++
++ protected:
++  ~BrowserOSListScheduledChatsFunction() override = default;
++
++  // ExtensionFunction:
++  ResponseAction Run() override;
++};
++
++class BrowserOSGetScheduledChatFunction : public ExtensionFunction {
++ public:
++  DECLARE_EXTENSION_FUNCTION("browserOS.getScheduledChat",
++                             BROWSER_OS_GETSCHEDULEDCHAT)
++
++  BrowserOSGetScheduledChatFunction() = default;
++
++ protected:
++  ~BrowserOSGetScheduledChatFunction() override = default;
++
++  // ExtensionFunction:
++  ResponseAction Run() override;
++};
++
++class BrowserOSUpdateScheduledChatFunction : public ExtensionFunction {
++ public:
++  DECLARE_EXTENSION_FUNCTION("browserOS.updateScheduledChat",
++                             BROWSER_OS_UPDATESCHEDULEDCHAT)
++
++  BrowserOSUpdateScheduledChatFunction() = default;
++
++ protected:
++  ~BrowserOSUpdateScheduledChatFunction() override = default;
++
++  // ExtensionFunction:
++  ResponseAction Run() override;
++};
++
++class BrowserOSDeleteScheduledChatFunction : public ExtensionFunction {
++ public:
++  DECLARE_EXTENSION_FUNCTION("browserOS.deleteScheduledChat",
++                             BROWSER_OS_DELETESCHEDULEDCHAT)
++
++  BrowserOSDeleteScheduledChatFunction() = default;
++
++ protected:
++  ~BrowserOSDeleteScheduledChatFunction() override = default;
++
++  // ExtensionFunction:
++  ResponseAction Run() override;
++};
++
++class BrowserOSPauseScheduledChatFunction : public ExtensionFunction {
++ public:
++  DECLARE_EXTENSION_FUNCTION("browserOS.pauseScheduledChat",
++                             BROWSER_OS_PAUSESCHEDULEDCHAT)
++
++  BrowserOSPauseScheduledChatFunction() = default;
++
++ protected:
++  ~BrowserOSPauseScheduledChatFunction() override = default;
++
++  // ExtensionFunction:
++  ResponseAction Run() override;
++};
++
++class BrowserOSResumeScheduledChatFunction : public ExtensionFunction {
++ public:
++  DECLARE_EXTENSION_FUNCTION("browserOS.resumeScheduledChat",
++                             BROWSER_OS_RESUMESCHEDULEDCHAT)
++
++  BrowserOSResumeScheduledChatFunction() = default;
++
++ protected:
++  ~BrowserOSResumeScheduledChatFunction() override = default;
++
++  // ExtensionFunction:
++  ResponseAction Run() override;
++};
++
++class BrowserOSExecuteScheduledChatNowFunction : public ExtensionFunction {
++ public:
++  DECLARE_EXTENSION_FUNCTION("browserOS.executeScheduledChatNow",
++                             BROWSER_OS_EXECUTESCHEDULEDCHATNOW)
++
++  BrowserOSExecuteScheduledChatNowFunction() = default;
++
++ protected:
++  ~BrowserOSExecuteScheduledChatNowFunction() override = default;
++
++  // ExtensionFunction:
++  ResponseAction Run() override;
++};
++
 +}  // namespace api
 +}  // namespace extensions
 +

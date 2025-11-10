@@ -29,6 +29,10 @@ index 0000000000000..ddbdf0b78c0a3
 +    "browseros_server_manager.h",
 +    "browseros_server_prefs.cc",
 +    "browseros_server_prefs.h",
++    "cron_parser.cc",
++    "cron_parser.h",
++    "scheduled_chat_manager.cc",
++    "scheduled_chat_manager.h",
 +  ]
 +
 +  deps = [

@@ -33,6 +33,7 @@ index 0000000000000..0022c6ea0fe1b
 +#include "chrome/browser/extensions/api/browser_os/browser_os_change_detector.h"
 +#include "chrome/browser/extensions/api/browser_os/browser_os_content_processor.h"
 +#include "chrome/browser/extensions/api/browser_os/browser_os_snapshot_processor.h"
++#include "chrome/browser/browseros_server/scheduled_chat_manager.h"
 +#include "chrome/browser/extensions/extension_tab_util.h"
 +#include "chrome/browser/extensions/window_controller.h"
 +#include "chrome/browser/ui/browser.h"
@@ -1318,5 +1319,238 @@ index 0000000000000..0022c6ea0fe1b
 +      browser_os::TypeAtCoordinates::Results::Create(response)));
 +}
 +
++
+
++}  // namespace api
+
+// Scheduled Chat API implementations
+
+ExtensionFunction::ResponseAction
+BrowserOSCreateScheduledChatFunction::Run() {
+  std::optional<browser_os::CreateScheduledChat::Params> params =
+      browser_os::CreateScheduledChat::Params::Create(args());
+  EXTENSION_FUNCTION_VALIDATE(params);
+
+  // Create task from params
+  auto task = std::make_unique<browseros::ScheduledChatTask>();
+  task->name = params->name;
+  task->prompt = params->prompt;
+  task->provider_id = params->provider_id;
+
+  // Parse schedule
+  if (params->schedule.type == "once") {
+    task->schedule_type = browseros::ScheduledChatTask::ScheduleType::ONCE;
+    task->next_run_time = base::Time::FromMillisecondsSinceUnixEpoch(
+        params->schedule.next_run_time);
+  } else if (params->schedule.type == "cron") {
+    task->schedule_type = browseros::ScheduledChatTask::ScheduleType::CRON;
+    task->cron_expression = params->schedule.expression;
+  } else {
+    return RespondNow(Error("Invalid schedule type"));
+  }
+
+  // Parse options
+  if (params->options) {
+    task->wait_for_completion = params->options->wait_for_completion.value_or(true);
+    task->timeout_ms = params->options->timeout.value_or(300000);
+    task->retry_on_error = params->options->retry_on_error.value_or(false);
+    task->max_retries = params->options->max_retries.value_or(3);
+  }
+
+  // Create task
+  Profile* profile = Profile::FromBrowserContext(browser_context());
+  browseros::ScheduledChatManager* manager =
+      browseros::ScheduledChatManager::GetInstance();
+
+  if (!manager) {
+    return RespondNow(Error("Scheduled chat manager not available"));
+  }
+
+  std::string task_id = manager->CreateTask(std::move(task));
+  if (task_id.empty()) {
+    return RespondNow(Error("Failed to create scheduled chat"));
+  }
+
+  base::Value::Dict result;
+  result.Set("taskId", task_id);
+  return RespondNow(WithArguments(std::move(result)));
+}
+
+ExtensionFunction::ResponseAction
+BrowserOSListScheduledChatsFunction::Run() {
+  browseros::ScheduledChatManager* manager =
+      browseros::ScheduledChatManager::GetInstance();
+
+  if (!manager) {
+    return RespondNow(Error("Scheduled chat manager not available"));
+  }
+
+  std::vector<std::unique_ptr<browseros::ScheduledChatTask>> tasks =
+      manager->GetAllTasks();
+
+  base::Value::List tasks_list;
+  for (const auto& task : tasks) {
+    tasks_list.Append(task->ToDict());
+  }
+
+  return RespondNow(WithArguments(std::move(tasks_list)));
+}
+
+ExtensionFunction::ResponseAction BrowserOSGetScheduledChatFunction::Run() {
+  std::optional<browser_os::GetScheduledChat::Params> params =
+      browser_os::GetScheduledChat::Params::Create(args());
+  EXTENSION_FUNCTION_VALIDATE(params);
+
+  browseros::ScheduledChatManager* manager =
+      browseros::ScheduledChatManager::GetInstance();
+
+  if (!manager) {
+    return RespondNow(Error("Scheduled chat manager not available"));
+  }
+
+  std::unique_ptr<browseros::ScheduledChatTask> task =
+      manager->GetTask(params->task_id);
+
+  if (!task) {
+    return RespondNow(Error("Task not found"));
+  }
+
+  return RespondNow(WithArguments(task->ToDict()));
+}
+
+ExtensionFunction::ResponseAction
+BrowserOSUpdateScheduledChatFunction::Run() {
+  std::optional<browser_os::UpdateScheduledChat::Params> params =
+      browser_os::UpdateScheduledChat::Params::Create(args());
+  EXTENSION_FUNCTION_VALIDATE(params);
+
+  browseros::ScheduledChatManager* manager =
+      browseros::ScheduledChatManager::GetInstance();
+
+  if (!manager) {
+    return RespondNow(Error("Scheduled chat manager not available"));
+  }
+
+  // Get existing task
+  std::unique_ptr<browseros::ScheduledChatTask> task =
+      manager->GetTask(params->task_id);
+
+  if (!task) {
+    return RespondNow(Error("Task not found"));
+  }
+
+  // Update fields
+  if (params->updates.name) {
+    task->name = *params->updates.name;
+  }
+  if (params->updates.prompt) {
+    task->prompt = *params->updates.prompt;
+  }
+  if (params->updates.provider_id) {
+    task->provider_id = *params->updates.provider_id;
+  }
+  if (params->updates.schedule) {
+    if (params->updates.schedule->type == "once") {
+      task->schedule_type = browseros::ScheduledChatTask::ScheduleType::ONCE;
+      task->next_run_time = base::Time::FromMillisecondsSinceUnixEpoch(
+          params->updates.schedule->next_run_time);
+    } else if (params->updates.schedule->type == "cron") {
+      task->schedule_type = browseros::ScheduledChatTask::ScheduleType::CRON;
+      task->cron_expression = params->updates.schedule->expression;
+    }
+  }
+
+  bool success = manager->UpdateTask(params->task_id, std::move(task));
+  if (!success) {
+    return RespondNow(Error("Failed to update task"));
+  }
+
+  base::Value::Dict result;
+  result.Set("success", true);
+  return RespondNow(WithArguments(std::move(result)));
+}
+
+ExtensionFunction::ResponseAction
+BrowserOSDeleteScheduledChatFunction::Run() {
+  std::optional<browser_os::DeleteScheduledChat::Params> params =
+      browser_os::DeleteScheduledChat::Params::Create(args());
+  EXTENSION_FUNCTION_VALIDATE(params);
+
+  browseros::ScheduledChatManager* manager =
+      browseros::ScheduledChatManager::GetInstance();
+
+  if (!manager) {
+    return RespondNow(Error("Scheduled chat manager not available"));
+  }
+
+  bool success = manager->DeleteTask(params->task_id);
+  if (!success) {
+    return RespondNow(Error("Task not found"));
+  }
+
+  base::Value::Dict result;
+  result.Set("success", true);
+  return RespondNow(WithArguments(std::move(result)));
+}
+
+ExtensionFunction::ResponseAction
+BrowserOSPauseScheduledChatFunction::Run() {
+  std::optional<browser_os::PauseScheduledChat::Params> params =
+      browser_os::PauseScheduledChat::Params::Create(args());
+  EXTENSION_FUNCTION_VALIDATE(params);
+
+  browseros::ScheduledChatManager* manager =
+      browseros::ScheduledChatManager::GetInstance();
+
+  if (!manager) {
+    return RespondNow(Error("Scheduled chat manager not available"));
+  }
+
+  manager->PauseTask(params->task_id);
+
+  base::Value::Dict result;
+  result.Set("success", true);
+  return RespondNow(WithArguments(std::move(result)));
+}
+
+ExtensionFunction::ResponseAction
+BrowserOSResumeScheduledChatFunction::Run() {
+  std::optional<browser_os::ResumeScheduledChat::Params> params =
+      browser_os::ResumeScheduledChat::Params::Create(args());
+  EXTENSION_FUNCTION_VALIDATE(params);
+
+  browseros::ScheduledChatManager* manager =
+      browseros::ScheduledChatManager::GetInstance();
+
+  if (!manager) {
+    return RespondNow(Error("Scheduled chat manager not available"));
+  }
+
+  manager->ResumeTask(params->task_id);
+
+  base::Value::Dict result;
+  result.Set("success", true);
+  return RespondNow(WithArguments(std::move(result)));
+}
+
+ExtensionFunction::ResponseAction
+BrowserOSExecuteScheduledChatNowFunction::Run() {
+  std::optional<browser_os::ExecuteScheduledChatNow::Params> params =
+      browser_os::ExecuteScheduledChatNow::Params::Create(args());
+  EXTENSION_FUNCTION_VALIDATE(params);
+
+  browseros::ScheduledChatManager* manager =
+      browseros::ScheduledChatManager::GetInstance();
+
+  if (!manager) {
+    return RespondNow(Error("Scheduled chat manager not available"));
+  }
+
+  manager->ExecuteTaskNow(params->task_id);
+
+  base::Value::Dict result;
+  result.Set("success", true);
+  return RespondNow(WithArguments(std::move(result)));
+}
 +}  // namespace api
 +}  // namespace extensions

@@ -29,8 +29,14 @@ index 0000000000000..03719e252a15a
 +extern const char kMCPServerEnabled[];
 +extern const char kRestartServerRequested[];
 +
++// Preference keys for scheduled chats (per-profile)
++extern const char kScheduledChats[];
++
 +// Registers BrowserOS server preferences in Local State (browser-wide prefs)
 +void RegisterLocalStatePrefs(PrefRegistrySimple* registry);
++
++// Registers BrowserOS preferences in Profile (per-profile prefs)
++void RegisterProfilePrefs(PrefRegistrySimple* registry);
 +
 +}  // namespace browseros_server
 +

@@ -32,6 +32,9 @@ index 0000000000000..f9c7a9990cb01
 +// Whether server restart has been requested (auto-reset after restart)
 +const char kRestartServerRequested[] = "browseros.server.restart_requested";
 +
++// Scheduled chats (per-profile)
++const char kScheduledChats[] = "browseros.scheduled_chats";
++
 +void RegisterLocalStatePrefs(PrefRegistrySimple* registry) {
 +  // CDP port
 +  registry->RegisterIntegerPref(kCDPServerPort, kDefaultCDPPort);
@@ -50,6 +53,11 @@ index 0000000000000..f9c7a9990cb01
 +
 +  // Restart requested (default false, auto-reset after restart)
 +  registry->RegisterBooleanPref(kRestartServerRequested, false);
++}
++
++void RegisterProfilePrefs(PrefRegistrySimple* registry) {
++  // Scheduled chats (stored as JSON dict)
++  registry->RegisterDictionaryPref(kScheduledChats);
 +}
 +
 +}  // namespace browseros_server
