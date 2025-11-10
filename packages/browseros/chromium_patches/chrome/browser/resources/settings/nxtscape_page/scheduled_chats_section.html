@@ -1,0 +1,565 @@
+<style include="cr-shared-style settings-shared">
+  .scheduled-chats-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .section-title {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--cr-primary-text-color);
+  }
+
+  .section-subtitle {
+    font-size: 14px;
+    color: var(--cr-secondary-text-color);
+    margin-top: 4px;
+  }
+
+  .add-chat-button {
+    --cr-button-height: 36px;
+    background: var(--cr-button-background-color);
+    color: var(--cr-button-color);
+  }
+
+  .scheduled-chat-card {
+    background: var(--cr-card-background-color);
+    border: 1px solid var(--cr-separator-color);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 12px;
+    transition: box-shadow 0.2s ease;
+  }
+
+  .scheduled-chat-card:hover {
+    box-shadow: var(--cr-card-shadow);
+  }
+
+  .chat-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .chat-card-title {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--cr-primary-text-color);
+    margin: 0 0 4px 0;
+  }
+
+  .chat-card-provider {
+    font-size: 13px;
+    color: var(--cr-secondary-text-color);
+  }
+
+  .chat-card-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .chat-action-button {
+    padding: 6px 12px;
+    font-size: 13px;
+    border: 1px solid var(--cr-separator-color);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--cr-link-color);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .chat-action-button:hover {
+    background: var(--cr-hover-background-color);
+    border-color: var(--cr-focus-outline-color);
+  }
+
+  .chat-action-button.delete {
+    color: var(--cr-error-color);
+  }
+
+  .chat-action-button.pause {
+    color: var(--google-yellow-700);
+  }
+
+  .chat-action-button.play {
+    color: var(--google-green-700);
+  }
+
+  .chat-card-body {
+    margin-bottom: 12px;
+  }
+
+  .chat-prompt {
+    font-size: 13px;
+    color: var(--cr-secondary-text-color);
+    line-height: 1.5;
+    margin-bottom: 12px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .chat-info-row {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    font-size: 13px;
+  }
+
+  .chat-info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .chat-info-label {
+    color: var(--cr-secondary-text-color);
+    font-size: 12px;
+  }
+
+  .chat-info-value {
+    color: var(--cr-primary-text-color);
+    font-weight: 500;
+  }
+
+  .status-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+  }
+
+  .status-pending {
+    background: var(--google-grey-200);
+    color: var(--google-grey-700);
+  }
+
+  .status-running {
+    background: var(--google-blue-100);
+    color: var(--google-blue-700);
+  }
+
+  .status-success {
+    background: var(--google-green-100);
+    color: var(--google-green-700);
+  }
+
+  .status-error {
+    background: var(--google-red-100);
+    color: var(--google-red-700);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--cr-secondary-text-color);
+  }
+
+  .empty-state-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+    opacity: 0.3;
+  }
+
+  .empty-state-title {
+    font-size: 16px;
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+
+  .empty-state-subtitle {
+    font-size: 14px;
+  }
+
+  /* Dialog styles */
+  .dialog-content {
+    width: 600px;
+    max-width: 90vw;
+  }
+
+  .dialog-header {
+    font-size: 18px;
+    font-weight: 500;
+    margin-bottom: 20px;
+  }
+
+  .form-group {
+    margin-bottom: 16px;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--cr-primary-text-color);
+    margin-bottom: 8px;
+  }
+
+  .form-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--cr-separator-color);
+    border-radius: 4px;
+    font-size: 13px;
+    box-sizing: border-box;
+  }
+
+  .form-textarea {
+    width: 100%;
+    min-height: 80px;
+    padding: 8px 12px;
+    border: 1px solid var(--cr-separator-color);
+    border-radius: 4px;
+    font-size: 13px;
+    font-family: inherit;
+    resize: vertical;
+    box-sizing: border-box;
+  }
+
+  .form-select {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--cr-separator-color);
+    border-radius: 4px;
+    font-size: 13px;
+    box-sizing: border-box;
+  }
+
+  .schedule-type-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .schedule-tab {
+    flex: 1;
+    padding: 8px 16px;
+    border: 1px solid var(--cr-separator-color);
+    border-radius: 4px;
+    background: transparent;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s ease;
+  }
+
+  .schedule-tab.active {
+    background: var(--cr-focus-outline-color);
+    color: white;
+    border-color: var(--cr-focus-outline-color);
+  }
+
+  .preset-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .preset-button {
+    padding: 12px;
+    border: 1px solid var(--cr-separator-color);
+    border-radius: 4px;
+    background: transparent;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s ease;
+  }
+
+  .preset-button.selected {
+    border-color: var(--cr-focus-outline-color);
+    background: var(--cr-hover-background-color);
+  }
+
+  .preset-name {
+    font-weight: 500;
+    font-size: 13px;
+    color: var(--cr-primary-text-color);
+    margin-bottom: 2px;
+  }
+
+  .preset-description {
+    font-size: 12px;
+    color: var(--cr-secondary-text-color);
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .form-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 24px;
+  }
+
+  .status-toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--cr-primary-text-color);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 4px;
+    box-shadow: var(--cr-elevation-2);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: 1000;
+  }
+
+  .status-toast.show {
+    opacity: 1;
+  }
+
+  .status-toast.error {
+    background: var(--cr-error-color);
+  }
+</style>
+
+<div class="scheduled-chats-container">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">Scheduled Chats</h2>
+      <div class="section-subtitle">Automate AI interactions with cron-like scheduling</div>
+    </div>
+    <cr-button class="add-chat-button" on-click="onAddScheduledChat_">
+      <cr-icon icon="cr:add"></cr-icon>
+      Schedule Chat
+    </cr-button>
+  </div>
+
+  <template is="dom-if" if="[[!scheduledChats_.length]]">
+    <div class="empty-state">
+      <div class="empty-state-icon">📅</div>
+      <div class="empty-state-title">No scheduled chats yet</div>
+      <div class="empty-state-subtitle">
+        Click "Schedule Chat" to create your first automated AI interaction
+      </div>
+    </div>
+  </template>
+
+  <template is="dom-repeat" items="[[scheduledChats_]]">
+    <div class="scheduled-chat-card">
+      <div class="chat-card-header">
+        <div>
+          <h3 class="chat-card-title">[[item.name]]</h3>
+          <div class="chat-card-provider">[[getProviderName_(item.providerId)]]</div>
+        </div>
+        <div class="chat-card-actions">
+          <button class="chat-action-button play"
+                  on-click="onExecuteNow_"
+                  data-task-id$="[[item.id]]"
+                  title="Run now">
+            ▶
+          </button>
+          <button class="chat-action-button pause"
+                  on-click="onTogglePause_"
+                  data-task-id$="[[item.id]]"
+                  data-is-paused$="[[isPaused_(item)]]"
+                  title="Pause/Resume">
+            [[isPaused_(item) ? '▶' : '⏸']]
+          </button>
+          <button class="chat-action-button"
+                  on-click="onEditScheduledChat_"
+                  data-task-id$="[[item.id]]">
+            Edit
+          </button>
+          <button class="chat-action-button delete"
+                  on-click="onDeleteScheduledChat_"
+                  data-task-id$="[[item.id]]">
+            Delete
+          </button>
+        </div>
+      </div>
+
+      <div class="chat-card-body">
+        <div class="chat-prompt">[[item.prompt]]</div>
+
+        <div class="chat-info-row">
+          <div class="chat-info-item">
+            <div class="chat-info-label">Schedule</div>
+            <div class="chat-info-value">[[getScheduleDescription_(item)]]</div>
+          </div>
+          <div class="chat-info-item">
+            <div class="chat-info-label">Next Run</div>
+            <div class="chat-info-value">[[formatNextRun_(item)]]</div>
+          </div>
+          <div class="chat-info-item">
+            <div class="chat-info-label">Last Run</div>
+            <div class="chat-info-value">[[formatLastRun_(item)]]</div>
+          </div>
+          <div class="chat-info-item">
+            <div class="chat-info-label">Status</div>
+            <span class$="[[getStatusClass_(item.status.status)]]">
+              [[item.status.status]]
+            </span>
+          </div>
+          <div class="chat-info-item">
+            <div class="chat-info-label">Run Count</div>
+            <div class="chat-info-value">[[item.status.runCount]]</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+</div>
+
+<!-- Dialog -->
+<template is="dom-if" if="[[showDialog_]]">
+  <cr-dialog id="scheduledChatDialog" show-on-attach>
+    <div slot="title">[[dialogMode_ === 'create' ? 'Schedule New Chat' : 'Edit Scheduled Chat']]</div>
+    <div slot="body" class="dialog-content">
+      <div class="form-group">
+        <label class="form-label">Name *</label>
+        <input type="text"
+               class="form-input"
+               value="{{dialogName_::input}}"
+               placeholder="e.g., Daily morning briefing">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Prompt *</label>
+        <textarea class="form-textarea"
+                  value="{{dialogPrompt_::input}}"
+                  placeholder="Enter the prompt for the AI..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">AI Provider *</label>
+        <select class="form-select" value="{{dialogProviderId_::change}}">
+          <template is="dom-repeat" items="[[providers_]]">
+            <option value="[[item.id]]">[[item.name]]</option>
+          </template>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Schedule Type</label>
+        <div class="schedule-type-tabs">
+          <button class$="schedule-tab [[dialogScheduleType_ === 'preset' ? 'active' : '']]"
+                  on-click="[[() => { this.dialogScheduleType_ = 'preset'; }]]">
+            Quick Schedule
+          </button>
+          <button class$="schedule-tab [[dialogScheduleType_ === 'cron' ? 'active' : '']]"
+                  on-click="[[() => { this.dialogScheduleType_ = 'cron'; }]]">
+            Custom Cron
+          </button>
+          <button class$="schedule-tab [[dialogScheduleType_ === 'once' ? 'active' : '']]"
+                  on-click="[[() => { this.dialogScheduleType_ = 'once'; }]]">
+            One-Time
+          </button>
+        </div>
+      </div>
+
+      <template is="dom-if" if="[[dialogScheduleType_ === 'preset']]">
+        <div class="form-group">
+          <div class="preset-grid">
+            <template is="dom-repeat" items="[[schedulePresets_]]">
+              <button class$="preset-button [[dialogPreset_ === item.expression ? 'selected' : '']]"
+                      on-click="[[() => { this.dialogPreset_ = item.expression; }]]">
+                <div class="preset-name">[[item.name]]</div>
+                <div class="preset-description">[[item.description]]</div>
+              </button>
+            </template>
+          </div>
+        </div>
+      </template>
+
+      <template is="dom-if" if="[[dialogScheduleType_ === 'cron']]">
+        <div class="form-group">
+          <label class="form-label">Cron Expression</label>
+          <input type="text"
+                 class="form-input"
+                 value="{{dialogCronExpression_::input}}"
+                 placeholder="e.g., 0 9 * * * (Every day at 9 AM)">
+          <small style="color: var(--cr-secondary-text-color); font-size: 12px; margin-top: 4px; display: block;">
+            Format: minute hour day month weekday (0-59 0-23 1-31 1-12 0-6)
+          </small>
+        </div>
+      </template>
+
+      <template is="dom-if" if="[[dialogScheduleType_ === 'once']]">
+        <div class="form-group">
+          <label class="form-label">Run Date & Time</label>
+          <input type="datetime-local"
+                 class="form-input"
+                 value="{{dialogOnceDateTime_::input}}">
+        </div>
+      </template>
+
+      <div class="form-group">
+        <label class="form-label">Options</label>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <div class="form-checkbox">
+            <input type="checkbox"
+                   checked="{{dialogWaitForCompletion_::change}}"
+                   id="waitForCompletion">
+            <label for="waitForCompletion" style="font-size: 13px; margin: 0;">
+              Wait for completion before continuing
+            </label>
+          </div>
+          <div class="form-checkbox">
+            <input type="checkbox"
+                   checked="{{dialogRetryOnError_::change}}"
+                   id="retryOnError">
+            <label for="retryOnError" style="font-size: 13px; margin: 0;">
+              Retry on error
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Timeout (ms)</label>
+          <input type="number"
+                 class="form-input"
+                 value="{{dialogTimeout_::input}}"
+                 placeholder="300000">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Max Retries</label>
+          <input type="number"
+                 class="form-input"
+                 value="{{dialogMaxRetries_::input}}"
+                 placeholder="3"
+                 min="0"
+                 max="10">
+        </div>
+      </div>
+    </div>
+
+    <div slot="button-container" class="dialog-actions">
+      <cr-button on-click="onCancelDialog_">
+        Cancel
+      </cr-button>
+      <cr-button class="action-button" on-click="onSaveScheduledChat_">
+        [[dialogMode_ === 'create' ? 'Create' : 'Save']]
+      </cr-button>
+    </div>
+  </cr-dialog>
+</template>
+
+<div id="statusMessage" class="status-toast"></div>
